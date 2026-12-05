@@ -322,11 +322,11 @@ migrasi dan pemanasan sebelum kegagalan dihitung.
 \centering
 \caption{Parameter \textit{healthcheck} layanan \texttt{backend}}
 \label{tab:healthcheck}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}l p{6.4cm} p{4.3cm}@{}}
 \toprule
 \textbf{Parameter} & \textbf{Nilai} & \textbf{Alasan} \\
 \midrule
-\texttt{test} & \texttt{wget -q -O /dev/null http://127.0.0.1:8000/health} & memakai endpoint yang benar-benar memeriksa dependensi \\
+\texttt{test} & \path{wget -q -O /dev/null http://127.0.0.1:8000/health} & memakai endpoint yang benar-benar memeriksa dependensi \\
 \texttt{interval} & 10s & cukup rapat untuk mendeteksi gangguan \\
 \texttt{timeout} & 5s & mencegah pemeriksaan menggantung \\
 \texttt{retries} & 3 & toleran terhadap satu-dua kegagalan sesaat \\
@@ -435,6 +435,19 @@ klaim. Log keluar ke \textit{stdout} sebagai JSON, peristiwa penting tercatat
 terstruktur tanpa data rahasia, \texttt{/health} memeriksa dependensi dan
 menyebut komponen yang gagal, \textit{healthcheck} terbukti dua arah, dan rotasi
 log membatasi pertumbuhan berkas.
+
+\section{Tautan Penting}
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item Repositori: \url{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171}
+  \item Cabang pengerjaan: \url{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/tree/feature/perbaikan-laporan}
+  \item Commit P10: \url{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/commit/cc8385f}
+  \item Berkas kunci: \href{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/blob/feature/perbaikan-laporan/backend/config/logging.php}{\texttt{backend/config/logging.php}},
+        \href{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/blob/feature/perbaikan-laporan/backend/app/Http/Controllers/HealthController.php}{\texttt{HealthController.php}},
+        \href{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/blob/feature/perbaikan-laporan/docker-compose.yml}{\texttt{docker-compose.yml}}
+  \item Riwayat commit: \url{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/commits/feature/perbaikan-laporan}
+  \item Hasil CI: \url{https://github.com/Ryzen0000001/uts-pl-24-535196-SV-24171/actions/runs/47511274057}
+\end{itemize}
 
 \bibliographystyle{plain}
 \bibliography{referensi}
