@@ -1,0 +1,43 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: buku-servis
+
+# Aturan alarm dibaca dari berkas terpisah agar mudah ditinjau.
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  # Prometheus memantau dirinya sendiri.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["prometheus:9090"]
+
+  # Metrik host/VM Docker (CPU, memori, disk, jaringan).
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # Metrik per container (CPU dan memori tiap container).
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # Grafana mengekspos metrik internalnya sendiri di /metrics.
+  - job_name: grafana
+    static_configs:
+      - targets: ["grafana:3000"]
+
+  # Metrik per container dari Docker Stats API. Dipakai karena cAdvisor pada
+  # Docker Desktop (overlayfs) tidak dapat membaca metadata layer container.
+  - job_name: docker-stats
+    static_configs:
+      - targets: ["docker-stats:9487"]
+
+  # FrankenPHP/Caddy mengekspos metrik HTTP di admin API :2019.
+  # Dari sini "permintaan per detik" aplikasi dihitung.
+  - job_name: backend
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:2019"]

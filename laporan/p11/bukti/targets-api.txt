@@ -1,0 +1,11 @@
+﻿
+job           health lastScrape                    
+---           ------ ----------                    
+backend       up     2026-12-05T05:25:38.13180517Z 
+cadvisor      up     2026-12-05T05:25:34.860228447Z
+docker-stats  up     2026-12-05T05:25:26.779514217Z
+grafana       up     2026-12-05T05:25:26.605751339Z
+node-exporter up     2026-12-05T05:25:30.444117091Z
+prometheus    up     2026-12-05T05:25:25.966243798Z
+
+

@@ -1,7 +1,10 @@
 {
 	frankenphp
 	order php_server before file_server
-	admin off
+	# Admin API dibuka di dalam jaringan Docker (tidak dipublikasikan ke host)
+	# agar Prometheus dapat mengambil metrik HTTP di /metrics.
+	admin 0.0.0.0:2019
+	metrics
 }
 
 :8000 {

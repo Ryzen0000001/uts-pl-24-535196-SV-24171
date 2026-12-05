@@ -1,0 +1,15 @@
+groups:
+  - name: buku-servis
+    rules:
+      - alert: LayananMati
+        # up == 0 berarti Prometheus tidak dapat mengambil metrik dari target.
+        expr: up{job=~"backend|cadvisor|node-exporter|prometheus|grafana|docker-stats"} == 0
+        # Alarm baru FIRING setelah keadaan bertahan 30 detik, supaya satu
+        # kegagalan sesaat tidak langsung mengirim notifikasi.
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Layanan {{ $labels.job }} ({{ $labels.instance }}) mati"
+          description: "Target {{ $labels.instance }} pada job {{ $labels.job }} tidak merespons selama lebih dari 30 detik."
+          tindakan_pertama: "Buka terminal di folder proyek, jalankan 'docker compose ps', lalu 'docker compose start {{ $labels.job }}'. Jika tetap mati, periksa 'docker compose logs {{ $labels.job }}'."

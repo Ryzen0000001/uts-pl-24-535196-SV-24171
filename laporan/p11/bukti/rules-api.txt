@@ -1,0 +1,13 @@
+﻿
+
+name        : LayananMati
+expr        : up{job=~"backend|cadvisor|node-exporter|prometheus|grafana|docker-stats"} == 0
+duration    : 30
+annotations : {"description":"Target {{ $labels.instance }} pada job {{ $labels.job }} tidak merespons selama lebih 
+              dari 30 detik.","summary":"Layanan {{ $labels.job }} ({{ $labels.instance }}) 
+              mati","tindakan_pertama":"Buka terminal di folder proyek, jalankan \u0027docker compose ps\u0027, lalu 
+              \u0027docker compose start {{ $labels.job }}\u0027. Jika tetap mati, periksa \u0027docker compose logs 
+              {{ $labels.job }}\u0027."}
+
+
+
