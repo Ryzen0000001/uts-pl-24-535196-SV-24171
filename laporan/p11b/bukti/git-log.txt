@@ -1,0 +1,13 @@
+﻿### Riwayat commit fitur pengingat servis (2026-12-05T12:33:31)
+
+5030f7b (HEAD -> feature/perbaikan-laporan) feat(p11b): panel pengingat di antarmuka
+eaccd1e feat(p11b): migrasi, model, dan API pengingat servis
+684bd8d test(p11b): tes pengingat servis (merah)
+c002404 docs(p11b): PRD, ERD, dan rencana kerja pengingat servis
+b3998a5 feat(p11): stack pemantauan Prometheus, Grafana, cAdvisor, node-exporter, dan alarm LayananMati
+cc8385f feat(p10): log stdout JSON, log terstruktur, endpoint /health, healthcheck, dan batas log
+334efa1 (origin/feature/perbaikan-laporan) Merge remote-tracking branch 'origin/dev' into feature/perbaikan-laporan
+288c82c fix: redirect tamu API, pesan validasi, dan laporan uts-pl
+
+### Berkas tes hanya muncul di satu commit
+684bd8d test(p11b): tes pengingat servis (merah)

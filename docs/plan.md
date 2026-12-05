@@ -8,10 +8,10 @@ persis dengan riwayat `git log`.
 | # | Commit | Isi | Status |
 |---|--------|-----|--------|
 | 1 | `docs(p11b): PRD, ERD, dan rencana kerja pengingat servis` | `docs/PRD.md`, `docs/erd.md`, `docs/plan.md` | [x] |
-| 2 | `test(p11b): tes pengingat servis (merah)` | `backend/tests/Feature/ServiceReminderTest.php` + bukti tes gagal | [ ] |
-| 3 | `feat(p11b): migrasi, model, dan API pengingat servis` | migrasi, model, factory, request, controller, route, `docs/openapi.yaml` + bukti tes lulus | [ ] |
-| 4 | `feat(p11b): panel pengingat di antarmuka` | `ReminderPanel.vue`, integrasi `LogsView.vue`, tangkapan layar | [ ] |
-| 5 | `docs(p11b): bukti merah-hijau dan tangkapan layar` | `laporan/p11b/bukti/git-log.txt`, catatan hasil | [ ] |
+| 2 | `test(p11b): tes pengingat servis (merah)` | `backend/tests/Feature/ServiceReminderTest.php` + bukti tes gagal | [x] |
+| 3 | `feat(p11b): migrasi, model, dan API pengingat servis` | migrasi, model, factory, request, controller, route, `docs/openapi.yaml` + bukti tes lulus | [x] |
+| 4 | `feat(p11b): panel pengingat di antarmuka` | `ReminderPanel.vue`, integrasi `LogsView.vue`, tangkapan layar | [x] |
+| 5 | `docs(p11b): bukti merah-hijau dan tangkapan layar` | `laporan/p11b/bukti/git-log.txt`, catatan hasil | [x] |
 
 ## Rincian tiap langkah
 
