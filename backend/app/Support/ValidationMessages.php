@@ -46,6 +46,10 @@ final class ValidationMessages
             'cost' => 'Biaya',
             'workshop' => 'Bengkel',
             'notes' => 'Catatan',
+            'service_log_id' => 'Catatan servis',
+            'due_date' => 'Tanggal pengingat',
+            'note' => 'Catatan pengingat',
+            'status' => 'Status',
         ];
     }
 }

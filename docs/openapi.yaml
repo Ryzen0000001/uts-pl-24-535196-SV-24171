@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Buku Servis API — Pengingat Servis
+  version: 1.0.0
+  description: |
+    Kontrak API untuk fitur pengingat servis berikutnya. Semua endpoint
+    memerlukan token Bearer yang diperoleh dari `POST /login`.
+
+    Kode balasan yang mungkin:
+    - `200` berhasil membaca / mengubah data
+    - `201` pengingat dibuat
+    - `401` token tidak ada atau tidak sah
+    - `404` catatan servis / pengingat tidak ditemukan atau bukan milik pengguna
+    - `409` bentrok aturan bisnis (maksimal 3 aktif, satu pengingat per servis, sudah selesai)
+    - `422` data tidak lolos validasi, termasuk jatuh tempo kurang dari 90 hari
+servers:
+  - url: http://localhost:8000/api
+    description: Lingkungan pengembangan (docker compose)
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Pengingat
+    description: Pengingat servis berikutnya
+
+paths:
+  /service-reminders:
+    get:
+      tags: [Pengingat]
+      summary: Daftar pengingat aktif milik pengguna
+      description: Hanya pengingat berstatus `aktif`, diurutkan dari jatuh tempo terdekat.
+      responses:
+        '200':
+          description: Daftar pengingat aktif
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServiceReminder'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+
+    post:
+      tags: [Pengingat]
+      summary: Membuat pengingat untuk satu catatan servis
+      description: |
+        Aturan yang berlaku:
+        1. `due_date` paling cepat 90 hari setelah `serviced_at` catatan servis.
+        2. Satu pengguna maksimal punya 3 pengingat `aktif`.
+        3. Satu catatan servis hanya boleh punya satu pengingat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceReminderInput'
+            example:
+              service_log_id: 12
+              due_date: '2027-01-15'
+              note: Servis rutin berikutnya
+      responses:
+        '201':
+          description: Pengingat dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServiceReminder'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+        '409':
+          description: |
+            Bentrok aturan bisnis. `message` menjelaskan penyebabnya:
+            `Maksimal 3 pengingat aktif. Selesaikan salah satu dulu.` atau
+            `Catatan servis ini sudah punya pengingat.`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: |
+            Validasi gagal. Untuk jatuh tempo yang terlalu dekat, pesan
+            menyebut batas tanggal, misalnya
+            `Pengingat paling cepat 90 hari setelah tanggal servis (2027-01-10).`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+
+  /service-reminders/{id}/selesai:
+    patch:
+      tags: [Pengingat]
+      summary: Menandai pengingat selesai
+      description: |
+        Mengubah `status` menjadi `selesai` dan mengisi `selesai_at`. Slot
+        pengingat aktif berkurang sehingga pengguna bisa membuat pengingat baru.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Pengingat ditandai selesai
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServiceReminder'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+        '409':
+          description: Pengingat sudah selesai (`Pengingat ini sudah selesai.`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  responses:
+    TidakTerautentikasi:
+      description: Token tidak ada atau tidak sah
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TidakDitemukan:
+      description: Data tidak ada atau bukan milik pengguna yang login
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    ServiceReminder:
+      type: object
+      required: [id, service_log_id, due_date, status]
+      properties:
+        id:
+          type: integer
+          example: 7
+        service_log_id:
+          type: integer
+          example: 12
+        due_date:
+          type: string
+          format: date
+          example: '2027-01-15'
+        status:
+          type: string
+          enum: [aktif, selesai]
+          example: aktif
+        note:
+          type: string
+          nullable: true
+          maxLength: 150
+          example: Servis rutin berikutnya
+        selesai_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        service_log:
+          $ref: '#/components/schemas/ServiceLogSummary'
+
+    ServiceReminderInput:
+      type: object
+      required: [service_log_id, due_date]
+      properties:
+        service_log_id:
+          type: integer
+          minimum: 1
+          description: Catatan servis milik pengguna yang menjadi acuan.
+          example: 12
+        due_date:
+          type: string
+          format: date
+          description: Paling cepat 90 hari setelah `serviced_at` catatan servis.
+          example: '2027-01-15'
+        note:
+          type: string
+          nullable: true
+          maxLength: 150
+          example: Servis rutin berikutnya
+
+    ServiceLogSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12
+        motor:
+          type: string
+          example: Vario 125
+        serviced_at:
+          type: string
+          format: date
+          example: '2026-10-12'
+        service_type:
+          type: string
+          example: Ganti oli mesin
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: Catatan servis ini sudah punya pengingat.
+
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+          example: Pengingat paling cepat 90 hari setelah tanggal servis (2027-01-10).
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            due_date:
+              - Pengingat paling cepat 90 hari setelah tanggal servis (2027-01-10).

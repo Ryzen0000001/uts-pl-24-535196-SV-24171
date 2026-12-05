@@ -53,4 +53,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(ServiceLog::class);
     }
+
+    public function serviceReminders(): HasMany
+    {
+        return $this->hasMany(ServiceReminder::class);
+    }
 }
