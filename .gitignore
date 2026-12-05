@@ -29,6 +29,17 @@ frontend/dist/
 frontend/.env
 frontend/.env.local
 
+# Hasil build LaTeX
+*.synctex.gz
+*.aux
+*.out
+*.toc
+*.lof
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+
 # Editor dan sistem operasi
 .idea/
 .vscode/
