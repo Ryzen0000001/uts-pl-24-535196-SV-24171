@@ -1,0 +1,442 @@
+\documentclass[a4paper,oneside,11pt]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{titling}
+\usepackage[indonesian]{babel}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tocloft}
+\usepackage{indentfirst}
+\usepackage{cite}
+\usepackage[htt]{hyphenat}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\geometry{left=3cm, right=2cm, top=2cm, bottom=2cm}
+\setlength{\headheight}{15pt}
+\onehalfspacing
+\sloppy
+\setlength{\emergencystretch}{3em}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter.}{1em}{}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    columns=fullflexible,
+    xleftmargin=0.5cm,
+    xrightmargin=0.5cm,
+    aboveskip=0.6em,
+    belowskip=0.6em
+}
+\renewcommand{\lstlistingname}{Kode}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=red
+}
+
+\title{LAPORAN TUGAS P10 \\[0.4em] \large LOG, HEALTH CHECK, DAN ROTASI LOG}
+\author{Nama: Rizendy Affarin\\NIM: 24/535196/SV/24171}
+\date{2026}
+
+\newcommand{\gbr}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth,height=0.75\textheight,keepaspectratio]{#1}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+\begin{document}
+
+% ===================== Halaman Judul =====================
+\begin{titlingpage}
+\begin{center}
+\vspace{3.2cm}
+\begin{Large}
+\textbf{\thetitle}
+\end{Large}
+\vspace{1.8cm}
+
+\includegraphics[height=7.5cm]{img/lambang-ugm.png}\\[1cm]
+
+\begin{large}
+\theauthor\\
+Kelas: PL5B1\\
+Dosen Pengampu: Galih Malela Damaraji\\
+\end{large}
+
+\vspace{1.8cm}
+\begin{Large}
+\textbf{PROGRAM STUDI D-IV TEKNOLOGI REKAYASA PERANGKAT LUNAK}\\
+\textbf{DEPARTEMEN TEKNIK ELEKTRO DAN INFORMATIKA}\\
+\textbf{SEKOLAH VOKASI}\\
+\textbf{UNIVERSITAS GADJAH MADA}\\
+\textbf{YOGYAKARTA}\\
+\textbf{2026}
+\end{Large}
+\end{center}
+\end{titlingpage}
+
+% ===================== Header/Footer =====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Laporan P10}
+\fancyhead[R]{Konstruksi Evolusi Perangkat Lunak}
+\fancyfoot[C]{\thepage}
+
+% ===================== Daftar Isi =====================
+\renewcommand{\cfttoctitlefont}{\hfill\normalfont\huge\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftbeforetoctitleskip}{0pt}
+\renewcommand{\cftaftertoctitleskip}{20pt}
+\renewcommand{\cftchappresnum}{Bab }
+\renewcommand{\cftchapaftersnum}{.}
+\renewcommand{\cftchapnumwidth}{3.7em}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+% ===================== Isi =====================
+\chapter{Hasil dan Pembahasan}
+\label{chap:hasil-p10}
+
+\section{Ringkasan Pekerjaan}
+
+Tugas P10 meminta tiga hal yang saling terkait: log aplikasi harus keluar ke
+\textit{stdout} dalam bentuk terstruktur, aplikasi harus punya endpoint
+kesehatan yang benar-benar memeriksa dependensi, dan berkas log container tidak
+boleh tumbuh tanpa batas. Pekerjaan dilakukan pada repositori UTS Buku Servis
+(Laravel 11, FrankenPHP, MySQL, dan Vue 3) yang dijalankan dengan Docker Compose.
+
+Hasil akhirnya:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Kanal log \texttt{stdout} berformat JSON dipakai di container, sehingga
+        \texttt{docker compose logs} menampilkan objek JSON, bukan teks bebas.
+  \item Empat peristiwa penting dicatat dengan konteks \textit{who--action--reason}
+        pada level yang sesuai, tanpa kata sandi, token, atau data pribadi.
+  \item Endpoint \texttt{GET /health} memeriksa basis data dan cache, membalas
+        \texttt{200} saat sehat dan \texttt{503} saat gagal, serta menyebut
+        komponen yang gagal beserta sebabnya.
+  \item \textit{Healthcheck} Compose memakai \texttt{interval}, \texttt{timeout},
+        \texttt{retries}, dan \texttt{start\_period}. Container terbukti
+        \textit{unhealthy} ketika basis data dimatikan, lalu kembali
+        \textit{healthy} setelah basis data dinyalakan.
+  \item Rotasi log diatur dengan \texttt{max-size: 10m} dan \texttt{max-file: 3}.
+\end{enumerate}
+
+\section{Log ke \textit{stdout}}
+
+\subsection{Mengapa \textit{stdout}}
+
+Container sebaiknya tidak menulis berkas log di dalam sistem berkasnya sendiri.
+Berkas seperti itu hilang ketika container dibuat ulang, sulit dikumpulkan, dan
+tidak terlihat oleh \texttt{docker compose logs}. Praktik yang dianjurkan adalah
+menulis log ke \textit{stdout}/\textit{stderr} lalu membiarkan \textit{logging
+driver} Docker yang menyimpannya \cite{docker-logging}. Laravel menyediakan kanal
+\texttt{stdout} untuk keperluan ini \cite{laravel-logging}.
+
+\subsection{Konfigurasi kanal}
+
+Kanal \texttt{stdout} ditambahkan pada \texttt{backend/config/logging.php} dan
+dijadikan kanal bawaan di container melalui variabel \texttt{LOG\_CHANNEL}.
+Formatter JSON dipakai agar setiap baris dapat dibaca mesin.
+
+\begin{lstlisting}
+'stdout' => [
+    'driver' => 'monolog',
+    'level' => env('LOG_LEVEL', 'debug'),
+    'handler' => StreamHandler::class,
+    'handler_with' => [
+        'stream' => 'php://stdout',
+    ],
+    'formatter' => JsonFormatter::class,
+],
+\end{lstlisting}
+
+\subsection{Bukti}
+
+Perintah \texttt{docker compose logs --no-log-prefix backend} menampilkan baris
+JSON berikut (dipotong). Setiap baris memuat \texttt{message},
+\texttt{context}, \texttt{level\_name}, dan \texttt{datetime}.
+
+\begin{lstlisting}
+{"message":"auth.login_berhasil","context":{"user_id":1,"aksi":"masuk ke aplikasi"},"level":200,"level_name":"INFO","datetime":"2026-12-05T05:11:13+00:00"}
+{"message":"servis.tersimpan","context":{"user_id":1,"aksi":"menyimpan catatan servis","servis_id":9},"level":200,"level_name":"INFO","datetime":"2026-12-05T05:11:14+00:00"}
+{"message":"servis.validasi_gagal","context":{"user_id":1,"aksi":"menyimpan atau mengubah catatan servis","sebab":"validasi gagal","field":["motor","odometer_km","service_type","cost"]},"level":300,"level_name":"WARNING","datetime":"2026-12-05T05:11:14+00:00"}
+{"message":"auth.login_gagal","context":{"aksi":"masuk ke aplikasi","sebab":"kredensial tidak cocok"},"level":300,"level_name":"WARNING","datetime":"2026-12-05T05:11:14+00:00"}
+\end{lstlisting}
+
+Sebagai pembanding, di dalam container tidak ada berkas \texttt{.log} yang
+tumbuh. Perintah \texttt{ls -la storage/logs} hanya menampilkan direktori kosong:
+
+\begin{lstlisting}
+total 12
+drwxr-xr-x    2 app      app           4096 Mar 14  2026 .
+drwxr-xr-x    1 app      app           4096 Dec  5 05:10 ..
+---
+tidak ada berkas .log
+\end{lstlisting}
+
+Gambar~\ref{fig:alur-log} merangkum alurnya: aplikasi menulis ke
+\textit{stdout}, Docker menampungnya pada driver \texttt{json-file}, dan
+\texttt{docker compose logs} membaca dari sana.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.6cm,
+  kotak/.style={draw, rounded corners, align=center, minimum width=3.3cm, minimum height=1.1cm, font=\small},
+  panah/.style={-{Latex[length=2.5mm]}, thick}
+]
+  \node[kotak] (app) {Aplikasi Laravel\\\texttt{Log::info/warning/error}};
+  \node[kotak, right=of app] (stdout) {\textit{stdout} container\\JSON satu baris};
+  \node[kotak, right=of stdout] (driver) {Docker log driver\\\texttt{json-file} + rotasi};
+  \node[kotak, below=of driver] (cli) {\texttt{docker compose logs}\\dan \texttt{docker inspect}};
+  \draw[panah] (app) -- (stdout);
+  \draw[panah] (stdout) -- (driver);
+  \draw[panah] (driver) -- (cli);
+\end{tikzpicture}
+\caption{Alur log dari aplikasi sampai terbaca oleh perintah Docker}
+\label{fig:alur-log}
+\end{figure}
+
+\section{Log Terstruktur: Siapa, Apa, Sebab}
+
+Log terstruktur berarti setiap catatan membawa konteks yang bisa difilter, bukan
+hanya kalimat. Tabel~\ref{tab:peristiwa} mendaftar peristiwa yang dicatat pada
+kode.
+
+\begin{table}[H]
+\centering
+\caption{Peristiwa yang dicatat beserta level dan konteksnya}
+\label{tab:peristiwa}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Level} & \textbf{Peristiwa} & \textbf{Konteks (who--action--reason)} \\
+\midrule
+INFO & \texttt{auth.login\_berhasil} & \texttt{user\_id}, aksi ``masuk ke aplikasi'' \\
+INFO & \texttt{servis.tersimpan} & \texttt{user\_id}, aksi ``menyimpan catatan servis'', \texttt{servis\_id} \\
+WARNING & \texttt{servis.validasi\_gagal} & \texttt{user\_id}, aksi, sebab ``validasi gagal'', nama field saja \\
+WARNING & \texttt{auth.login\_gagal} & aksi, sebab ``kredensial tidak cocok'' (tanpa email) \\
+ERROR & \texttt{health.komponen\_gagal} & komponen, sebab, kelas \textit{exception} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Prinsip yang dipegang: \textbf{jangan pernah mencatat kata sandi, token, atau
+data pribadi}. Karena itu:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Login gagal hanya mencatat ``kredensial tidak cocok'', bukan email atau
+        kata sandi yang dicoba.
+  \item Validasi gagal hanya mencatat \textit{nama field} yang salah, bukan
+        nilainya.
+  \item Kegagalan basis data mencatat \texttt{sqlstate} dan kelas
+        \textit{exception}, bukan \texttt{getMessage()} yang bisa memuat nilai
+        \textit{binding}.
+\end{itemize}
+
+\section{Endpoint \texttt{/health}}
+
+\subsection{Perilaku}
+
+\texttt{GET /health} tidak sekadar membalas teks. Endpoint ini:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item membuka koneksi TCP singkat ke host basis data (batas 2 detik),
+  \item menjalankan \texttt{select 1} melalui PDO,
+  \item menulis lalu membaca kembali sebuah nilai acak di cache,
+  \item membalas \texttt{200} bila semua komponen \texttt{ok}, atau
+        \texttt{503} bila ada yang gagal, dengan menyebut komponennya.
+\end{enumerate}
+
+Route didaftarkan di \texttt{bootstrap/app.php} di luar grup \textit{middleware}
+web, sehingga tidak memerlukan sesi atau token dan tetap ringan dipanggil
+\textit{healthcheck}.
+
+\subsection{Saat sehat}
+
+Gambar~\ref{fig:health-200} memperlihatkan balasan saat seluruh komponen sehat.
+
+\gbr{img/health-200.png}{Balasan \texttt{/health} saat basis data dan cache sehat (\texttt{200})}{fig:health-200}
+
+\begin{lstlisting}
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status":"healthy","checks":{"database":{"status":"ok"},"cache":{"status":"ok"}}}
+\end{lstlisting}
+
+\subsection{Saat basis data mati}
+
+Ketika container \texttt{db} dihentikan, endpoint membalas \texttt{503} dan
+menyebut kedua komponen yang terdampak. Perhatikan bahwa cache ikut disebut
+gagal karena \textit{store} cache memakai basis data.
+
+\begin{lstlisting}
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/json
+
+{"status":"unhealthy","checks":{
+  "cache":{"status":"fail","error":"DatabaseUnavailable",
+           "sebab":"cache memakai store database yang sedang tidak tersedia"},
+  "database":{"status":"fail","error":"RuntimeException",
+           "sebab":"tidak dapat terhubung ke db:3306 (getaddrinfo for db failed)"}}}
+\end{lstlisting}
+
+\section{\textit{Healthcheck} Docker Compose}
+
+\subsection{Konfigurasi}
+
+\textit{Healthcheck} pada layanan \texttt{backend} memakai parameter pada
+Tabel~\ref{tab:healthcheck}. Nilai \texttt{start\_period} memberi waktu
+migrasi dan pemanasan sebelum kegagalan dihitung.
+
+\begin{table}[H]
+\centering
+\caption{Parameter \textit{healthcheck} layanan \texttt{backend}}
+\label{tab:healthcheck}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Nilai} & \textbf{Alasan} \\
+\midrule
+\texttt{test} & \texttt{wget -q -O /dev/null http://127.0.0.1:8000/health} & memakai endpoint yang benar-benar memeriksa dependensi \\
+\texttt{interval} & 10s & cukup rapat untuk mendeteksi gangguan \\
+\texttt{timeout} & 5s & mencegah pemeriksaan menggantung \\
+\texttt{retries} & 3 & toleran terhadap satu-dua kegagalan sesaat \\
+\texttt{start\_period} & 40s & memberi waktu migrasi saat mulai \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Bukti dua arah}
+
+Saat semua layanan hidup, \texttt{docker compose ps} menampilkan
+\texttt{(healthy)} untuk \texttt{backend}, \texttt{db}, dan \texttt{frontend}.
+Setelah \texttt{docker compose stop db}, status berubah menjadi:
+
+\begin{lstlisting}
+NAME                STATUS
+uts-pl-backend-1    Up About a minute (unhealthy)
+uts-pl-frontend-1   Up 22 minutes (healthy)
+\end{lstlisting}
+
+Perhatikan bahwa container \texttt{db} hilang dari daftar karena dihentikan, dan
+\texttt{backend} menjadi \textit{unhealthy} karena \texttt{/health} membalas
+\texttt{503}. Setelah \texttt{docker compose start db}, status kembali:
+
+\begin{lstlisting}
+uts-pl-backend-1    Up About a minute (healthy)
+uts-pl-db-1         Up 31 seconds (healthy)
+uts-pl-frontend-1   Up 23 minutes (healthy)
+\end{lstlisting}
+
+Gambar~\ref{fig:alur-health} menunjukkan alur pemeriksaan yang membuat dua arah
+tersebut mungkin.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.4cm,
+  kotak/.style={draw, rounded corners, align=center, minimum width=3cm, minimum height=1cm, font=\small},
+  gagal/.style={kotak, draw=red!70!black, fill=red!8},
+  panah/.style={-{Latex[length=2.5mm]}, thick}
+]
+  \node[kotak] (hc) {\textit{Healthcheck} Docker\\tiap 10 detik};
+  \node[kotak, right=of hc] (ep) {\texttt{GET /health}};
+  \node[kotak, above right=0.5cm and 1.4cm of ep] (db) {Cek TCP + \texttt{select 1}};
+  \node[kotak, below right=0.5cm and 1.4cm of ep] (cache) {Tulis \& baca cache};
+  \node[kotak, right=2.6cm of ep] (resp) {200 sehat /\\503 gagal};
+  \node[gagal, below=of resp] (unhealthy) {container\\\textit{unhealthy}};
+  \draw[panah] (hc) -- (ep);
+  \draw[panah] (ep) -- (db);
+  \draw[panah] (ep) -- (cache);
+  \draw[panah] (db) -- (resp);
+  \draw[panah] (cache) -- (resp);
+  \draw[panah] (resp) -- node[right, font=\scriptsize] {503} (unhealthy);
+\end{tikzpicture}
+\caption{Alur pemeriksaan \texttt{/health} yang menentukan status container}
+\label{fig:alur-health}
+\end{figure}
+
+\section{Rotasi Log}
+
+Tanpa batas, berkas log container dapat memenuhi disk. Compose mengatur
+\textit{logging driver} lewat blok jangkar \texttt{x-logging} yang dipakai semua
+layanan:
+
+\begin{lstlisting}
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+\end{lstlisting}
+
+Nilai yang benar-benar diterapkan container dibuktikan dengan
+\texttt{docker inspect}:
+
+\begin{lstlisting}
+{"Type":"json-file","Config":{"max-file":"3","max-size":"10m"}}
+\end{lstlisting}
+
+Artinya satu berkas maksimal 10 MB dan paling banyak tiga berkas diputar,
+sehingga batas kasarnya 30 MB per container.
+
+\section{Pembahasan dan Kendala}
+
+Kendala utama muncul saat basis data dimatikan. Percobaan pertama,
+\texttt{/health} menggantung sekitar 30 detik lalu membalas \texttt{500}, bukan
+\texttt{503}. Sebabnya, koneksi PDO ke host yang tidak merespons menunggu sampai
+batas eksekusi PHP. Dua perbaikan dilakukan:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Menambahkan \texttt{PDO::ATTR\_TIMEOUT = 2} pada konfigurasi koneksi.
+  \item Menambahkan pemeriksaan TCP \texttt{fsockopen(\$host, \$port, ..., 2)}
+        sebelum menyentuh PDO. Jika TCP gagal, \texttt{RuntimeException} langsung
+        dilempar sehingga balasan menjadi \texttt{503} dalam hitungan detik.
+\end{enumerate}
+
+Selain itu, karena \textit{store} cache memakai basis data, pemeriksaan cache
+tidak dijalankan ketika basis data sudah diketahui mati; komponen cache tetap
+disebut gagal beserta alasannya. Ini mencegah pemeriksaan kedua menggantung dan
+membuat balasan tetap cepat.
+
+\section{Kesimpulan}
+
+Seluruh kriteria P10 terpenuhi dan dibuktikan dengan keluaran perintah, bukan
+klaim. Log keluar ke \textit{stdout} sebagai JSON, peristiwa penting tercatat
+terstruktur tanpa data rahasia, \texttt{/health} memeriksa dependensi dan
+menyebut komponen yang gagal, \textit{healthcheck} terbukti dua arah, dan rotasi
+log membatasi pertumbuhan berkas.
+
+\bibliographystyle{plain}
+\bibliography{referensi}
+
+\end{document}

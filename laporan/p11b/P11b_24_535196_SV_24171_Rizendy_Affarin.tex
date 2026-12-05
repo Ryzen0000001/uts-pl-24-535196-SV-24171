@@ -1,0 +1,425 @@
+\documentclass[a4paper,oneside,11pt]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{titling}
+\usepackage[indonesian]{babel}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tocloft}
+\usepackage{indentfirst}
+\usepackage{cite}
+\usepackage[htt]{hyphenat}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\geometry{left=3cm, right=2cm, top=2cm, bottom=2cm}
+\setlength{\headheight}{15pt}
+\onehalfspacing
+\sloppy
+\setlength{\emergencystretch}{3em}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter.}{1em}{}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    columns=fullflexible,
+    xleftmargin=0.5cm,
+    xrightmargin=0.5cm,
+    aboveskip=0.6em,
+    belowskip=0.6em
+}
+\renewcommand{\lstlistingname}{Kode}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=red
+}
+
+\title{LAPORAN TUGAS P11b \\[0.4em] \large PENGINGAT SERVIS: PRD, TES, DAN IMPLEMENTASI}
+\author{Nama: Rizendy Affarin\\NIM: 24/535196/SV/24171}
+\date{2026}
+
+\newcommand{\gbr}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth,height=0.72\textheight,keepaspectratio]{#1}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+\begin{document}
+
+% ===================== Halaman Judul =====================
+\begin{titlingpage}
+\begin{center}
+\vspace{3.2cm}
+\begin{Large}
+\textbf{\thetitle}
+\end{Large}
+\vspace{1.8cm}
+
+\includegraphics[height=7.5cm]{img/lambang-ugm.png}\\[1cm]
+
+\begin{large}
+\theauthor\\
+Kelas: PL5B1\\
+Dosen Pengampu: Galih Malela Damaraji\\
+\end{large}
+
+\vspace{1.8cm}
+\begin{Large}
+\textbf{PROGRAM STUDI D-IV TEKNOLOGI REKAYASA PERANGKAT LUNAK}\\
+\textbf{DEPARTEMEN TEKNIK ELEKTRO DAN INFORMATIKA}\\
+\textbf{SEKOLAH VOKASI}\\
+\textbf{UNIVERSITAS GADJAH MADA}\\
+\textbf{YOGYAKARTA}\\
+\textbf{2026}
+\end{Large}
+\end{center}
+\end{titlingpage}
+
+% ===================== Header/Footer =====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Laporan P11b}
+\fancyhead[R]{Konstruksi Evolusi Perangkat Lunak}
+\fancyfoot[C]{\thepage}
+
+% ===================== Daftar Isi =====================
+\renewcommand{\cfttoctitlefont}{\hfill\normalfont\huge\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftbeforetoctitleskip}{0pt}
+\renewcommand{\cftaftertoctitleskip}{20pt}
+\renewcommand{\cftchappresnum}{Bab }
+\renewcommand{\cftchapaftersnum}{.}
+\renewcommand{\cftchapnumwidth}{3.7em}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+% ===================== Isi =====================
+\chapter{Hasil dan Pembahasan}
+\label{chap:hasil-p11b}
+
+\section{Ringkasan Fitur}
+
+Fitur yang dikerjakan adalah \textbf{pengingat servis berikutnya} pada aplikasi
+Buku Servis. Setelah mencatat servis, pengguna dapat menjadwalkan kapan servis
+berikutnya dan menandainya selesai ketika sudah dilakukan. Fitur sengaja dipilih
+kecil agar seluruh siklusnya --- dokumen, tes, kode, dan antarmuka --- dapat
+diselesaikan dan dibuktikan dalam satu tugas.
+
+Pekerjaan mengikuti lima langkah yang setiap langkahnya satu commit
+(Tabel~\ref{tab:commit}). Tes ditulis pada langkah kedua, sebelum kode fitur ada,
+sehingga urutan \textit{merah} lalu \textit{hijau} terlihat di riwayat Git.
+
+\section{PRD Ringkas}
+
+\subsection{Masalah}
+
+Catatan servis hanya melihat ke belakang. Setelah servis, pengguna harus
+mengingat sendiri kapan servis berikutnya jatuh tempo; akibatnya servis terlewat
+dan motor baru diperiksa ketika sudah bermasalah.
+
+\subsection{Pengguna}
+
+Pemilik motor yang sudah punya akun dan minimal satu catatan servis. Satu
+pengguna bisa punya beberapa motor, sehingga pengingat terikat pada catatan
+servis tertentu, bukan pada pengguna secara umum.
+
+\subsection{Di luar ruang lingkup}
+
+Notifikasi email/push/WhatsApp, pengingat berulang otomatis, pengingat berbasis
+kilometer, serta mengubah atau menghapus pengingat yang sudah selesai.
+
+\subsection{Kriteria penerimaan}
+
+\begin{table}[H]
+\centering
+\caption{Kriteria penerimaan dan tes yang membuktikannya}
+\label{tab:ac}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{\#} & \textbf{Kriteria} & \textbf{Tes} \\
+\midrule
+AC1 & Jatuh tempo kurang dari 90 hari setelah servis ditolak \texttt{422} dengan pesan yang menyebut batas 90 hari. & \texttt{jatuh\_tempo\_kurang\_dari\_90\_hari\_ditolak} \\
+AC2 & Pengguna dengan 3 pengingat aktif tidak bisa menambah yang ke-4; dibalas \texttt{409}. & \texttt{maksimal\_tiga\_pengingat\_aktif} \\
+AC3 & Satu catatan servis hanya boleh punya satu pengingat; percobaan kedua \texttt{409}. & \texttt{satu\_catatan\_servis\_satu\_pengingat} \\
+AC4 & Menandai pengingat selesai membebaskan satu slot sehingga pengingat baru bisa dibuat. & \texttt{menyelesaikan\_pengingat\_membebaskan\_slot} \\
+AC5 & Pengingat milik orang lain tidak bisa dilihat atau diselesaikan; dibalas \texttt{404}. & \texttt{tidak\_bisa\_menyentuh\_pengingat\_orang\_lain} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+AC1 adalah aturan bisnis yang tidak langsung terlihat dari data: tanggalnya valid
+secara umum, tetapi ditolak karena terlalu dekat dengan servis terakhir.
+
+\section{ERD dan Batasan Basis Data}
+
+Gambar~\ref{fig:erd} menunjukkan tiga tabel yang terlibat. Relasi
+\texttt{service\_logs} ke \texttt{service\_reminders} bersifat satu-ke-nol-atau-satu,
+sedangkan \texttt{users} ke \texttt{service\_reminders} satu-ke-banyak.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entitas/.style={draw, rounded corners, align=left, font=\scriptsize, inner sep=6pt, minimum width=3.6cm},
+  panah/.style={-{Latex[length=2.4mm]}, thick}
+]
+  \node[entitas] (users) {\textbf{users}\\[2pt]
+    id (PK)\\
+    name\\
+    email (UK)\\
+    password};
+  \node[entitas, right=2.6cm of users] (logs) {\textbf{service\_logs}\\[2pt]
+    id (PK)\\
+    user\_id (FK)\\
+    motor\\
+    serviced\_at\\
+    service\_type};
+  \node[entitas, below=1.6cm of logs] (rem) {\textbf{service\_reminders}\\[2pt]
+    id (PK)\\
+    user\_id (FK)\\
+    service\_log\_id (FK, UK)\\
+    due\_date\\
+    status (enum)\\
+    note, selesai\_at};
+  \draw[panah] (users) -- node[above, font=\scriptsize] {1 : N} (logs);
+  \draw[panah] (logs) -- node[right, font=\scriptsize] {1 : 0..1} (rem);
+  \draw[panah] (users.south) |- node[pos=0.25, left, font=\scriptsize] {1 : N} (rem.west);
+\end{tikzpicture}
+\caption{ERD pengingat servis: pengguna memiliki catatan servis dan pengingat}
+\label{fig:erd}
+\end{figure}
+
+Batasan yang dijaga basis data, bukan hanya kode, diringkas pada
+Tabel~\ref{tab:batasan}. Batasan di tingkat basis data tetap berlaku walaupun
+ada dua permintaan yang datang bersamaan.
+
+\begin{table}[H]
+\centering
+\caption{Batasan yang dijaga basis data}
+\label{tab:batasan}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Batasan} & \textbf{Alasan} \\
+\midrule
+FK \texttt{user\_id} \(\rightarrow\) \texttt{users.id}, \texttt{ON DELETE CASCADE} & Pengingat tidak hidup tanpa pemilik. \\
+FK \texttt{service\_log\_id} \(\rightarrow\) \texttt{service\_logs.id}, \texttt{ON DELETE CASCADE} & Pengingat mengacu pada catatan servis; catatan dihapus, pengingat ikut hilang. \\
+\texttt{UNIQUE (service\_log\_id)} & Satu catatan servis hanya satu pengingat, termasuk saat permintaan bersamaan. \\
+\texttt{NOT NULL} pada kolom inti & Pengingat tanpa acuan atau tanggal tidak bermakna. \\
+\texttt{ENUM('aktif','selesai')} & Status di luar dua nilai itu tidak bisa masuk. \\
+Indeks \texttt{(user\_id, status, due\_date)} & Mempercepat daftar pengingat aktif yang diurutkan jatuh tempo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Potongan migrasi yang membentuk batasan tersebut:
+
+\begin{lstlisting}
+$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+$table->foreignId('service_log_id')->constrained()->cascadeOnDelete();
+$table->unique('service_log_id');
+$table->date('due_date');
+$table->enum('status', ['aktif', 'selesai'])->default('aktif');
+$table->string('note', 150)->nullable();
+$table->timestamp('selesai_at')->nullable();
+$table->index(['user_id', 'status', 'due_date']);
+\end{lstlisting}
+
+Dua aturan bergantung pada data tabel lain sehingga tidak bisa ditulis sebagai
+\texttt{CHECK} biasa di MySQL: jarak minimal 90 hari (membandingkan
+\texttt{due\_date} dengan \texttt{service\_logs.serviced\_at}) dan maksimal tiga
+pengingat aktif (menghitung baris). Keduanya divalidasi di controller dan
+dikunci dengan tes HTTP.
+
+\section{Kontrak API}
+
+Kontrak ditulis di \texttt{docs/openapi.yaml} mengikuti OpenAPI 3.0.3
+\cite{openapi}. Tabel~\ref{tab:api} merangkum endpoint dan kode balasannya.
+
+\begin{table}[H]
+\centering
+\caption{Endpoint pengingat dan kode balasan}
+\label{tab:api}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Metode} & \textbf{Path} & \textbf{Balasan} \\
+\midrule
+GET & \texttt{/api/service-reminders} & \texttt{200} daftar aktif; \texttt{401} \\
+POST & \texttt{/api/service-reminders} & \texttt{201}; \texttt{401}; \texttt{404}; \texttt{409}; \texttt{422} \\
+PATCH & \texttt{/api/service-reminders/\{id\}/selesai} & \texttt{200}; \texttt{401}; \texttt{404}; \texttt{409} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kode \texttt{409} dipakai untuk bentrok aturan bisnis (sudah 3 aktif, catatan
+sudah punya pengingat, pengingat sudah selesai), sedangkan \texttt{422} dipakai
+untuk validasi, termasuk jatuh tempo yang terlalu dekat. Pemisahan ini penting:
+klien dapat membedakan ``input salah'' dari ``keadaan sekarang menolak''.
+
+\begin{lstlisting}
+post:
+  summary: Membuat pengingat untuk satu catatan servis
+  responses:
+    '201': { description: Pengingat dibuat }
+    '401': { description: Token tidak ada atau tidak sah }
+    '404': { description: Catatan servis bukan milik pengguna }
+    '409': { description: Maksimal 3 aktif / sudah punya pengingat }
+    '422': { description: Validasi gagal, termasuk jarak < 90 hari }
+\end{lstlisting}
+
+\section{Rencana dan Riwayat Commit}
+
+\begin{table}[H]
+\centering
+\caption{Lima langkah, pesan commit, dan hasilnya}
+\label{tab:commit}
+\begin{tabularx}{\textwidth}{@{}c l X@{}}
+\toprule
+\textbf{\#} & \textbf{Commit} & \textbf{Isi} \\
+\midrule
+1 & \texttt{c002404} \texttt{docs(p11b)} & PRD, ERD, rencana kerja \\
+2 & \texttt{684bd8d} \texttt{test(p11b)} & tes ditulis lebih dulu; 9 gagal \\
+3 & \texttt{eaccd1e} \texttt{feat(p11b)} & migrasi, model, API, OpenAPI; 9 lulus \\
+4 & \texttt{5030f7b} \texttt{feat(p11b)} & panel pengingat di antarmuka \\
+5 & \texttt{8ae4d99} \texttt{docs(p11b)} & bukti merah--hijau dan tangkapan layar \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Riwayat di \texttt{laporan/p11b/bukti/git-log.txt} menunjukkan urutan yang sama,
+dan berkas tes hanya muncul di satu commit, yaitu commit tes itu sendiri.
+
+\section{Tes Lebih Dulu: Merah lalu Hijau}
+
+\subsection{Merah}
+
+Tes ditulis sebelum model, migrasi, route, atau controller ada. Hasil
+menjalankannya:
+
+\begin{lstlisting}
+FAIL  Tests\Feature\ServiceReminderTest
+  x tamu mendapat 401
+  x membuat pengingat mengembalikan 201
+  x jatuh tempo kurang dari 90 hari ditolak
+  x maksimal tiga pengingat aktif
+  x satu catatan servis satu pengingat
+  x tidak bisa menyentuh pengingat orang lain
+  x menyelesaikan pengingat membebaskan slot
+  x menyelesaikan dua kali ditolak
+  x daftar hanya pengingat aktif milik sendiri dan urut
+
+Tests:  9 failed (9 assertions)
+\end{lstlisting}
+
+\subsection{Hijau}
+
+Setelah fitur dikerjakan, tes yang \emph{sama} dijalankan ulang tanpa diubah:
+
+\begin{lstlisting}
+PASS  Tests\Feature\ServiceReminderTest
+  v tamu mendapat 401
+  v membuat pengingat mengembalikan 201
+  v jatuh tempo kurang dari 90 hari ditolak
+  v maksimal tiga pengingat aktif
+  v satu catatan servis satu pengingat
+  v tidak bisa menyentuh pengingat orang lain
+  v menyelesaikan pengingat membebaskan slot
+  v menyelesaikan dua kali ditolak
+  v daftar hanya pengingat aktif milik sendiri dan urut
+
+Tests:  9 passed (42 assertions)
+\end{lstlisting}
+
+Seluruh suite proyek juga lulus: 25 tes, 80 assertion. Berkas tes tidak diubah
+setelah kode ditulis; \texttt{git log -- backend/tests/Feature/ServiceReminderTest.php}
+hanya menampilkan commit tes.
+
+\section{Antarmuka}
+
+Panel pengingat dipasang di halaman riwayat servis. Pengguna memilih catatan
+servis acuan, lalu memilih tanggal jatuh tempo. Kolom tanggal diberi
+\texttt{min} sehingga peramban sudah mencegah tanggal yang terlalu dekat, dan
+server tetap memvalidasi hal yang sama. Daftar pengingat aktif menampilkan sisa
+hari dan tombol ``Tandai selesai''.
+
+Gambar~\ref{fig:frontend} memperlihatkan panel berjalan lewat
+\texttt{docker compose}. Terlihat pesan ``Paling cepat 5 Mar 2027 (90 hari
+setelah servis)'' serta tiga pengingat aktif dengan penanda sisa hari.
+
+\gbr{img/frontend.png}{Panel pengingat servis pada aplikasi yang berjalan lewat Docker Compose}{fig:frontend}
+
+Bukti API pada \texttt{laporan/p11b/bukti/api.txt} menunjukkan urutan
+\texttt{201}, \texttt{422} (jatuh tempo 11 hari), \texttt{409} (pengingat kedua
+untuk catatan yang sama), \texttt{200} (selesai), dan \texttt{409} (selesai dua
+kali).
+
+\section{Keputusan Desain: Saran AI yang Ditolak dan Diubah}
+
+\subsection{Saran yang ditolak}
+
+Saran awal: menegakkan aturan 90 hari memakai \texttt{CHECK} constraint di
+MySQL, misalnya
+\texttt{CHECK (due\_date >= serviced\_at + INTERVAL 90 DAY)}.
+
+Saran ini ditolak karena \texttt{CHECK} di MySQL hanya boleh membaca kolom pada
+baris yang sama. \texttt{serviced\_at} berada di \texttt{service\_logs},
+sedangkan \texttt{due\_date} berada di \texttt{service\_reminders}, sehingga
+aturan itu tidak bisa ditulis sebagai \texttt{CHECK}. Memaksakannya lewat
+\textit{trigger} akan menyembunyikan aturan dari kode dan sulit diuji.
+
+Keputusan: aturan 90 hari divalidasi di \texttt{ServiceReminderController} dan
+dikunci dengan tes HTTP, sementara batasan yang memang bisa dijaga basis data
+tetap ditaruh di sana (FK cascade, \texttt{UNIQUE}, \texttt{ENUM},
+\texttt{NOT NULL}, indeks).
+
+\subsection{Saran yang diubah}
+
+Saran awal: \texttt{due\_date} selalu dihitung otomatis sebagai
+\texttt{serviced\_at + 90 hari} dan pengguna tidak memilih tanggal.
+
+Diubah menjadi: pengguna tetap memilih tanggal, tetapi formulir memberi
+\texttt{min} dan server menolak tanggal yang terlalu dekat. Alasannya, servis
+berikutnya tidak selalu tepat 90 hari (misalnya servis besar tahunan), sehingga
+mengunci satu tanggal akan membuat fitur tidak berguna. Aturan 90 hari tetap
+berlaku sebagai batas bawah.
+
+\section{Kesimpulan}
+
+Fitur pengingat servis memenuhi seluruh kriteria P11b: PRD satu halaman dengan
+lima kriteria penerimaan (termasuk aturan 90 hari yang tidak langsung terlihat),
+ERD dan migrasi dengan batasan yang dijaga basis data, kontrak OpenAPI dengan
+kode sukses dan kesalahan, rencana lima langkah yang cocok dengan riwayat commit,
+tes yang ditulis lebih dulu dan terbukti merah lalu hijau tanpa dilonggarkan,
+serta antarmuka yang berjalan lewat Docker Compose. Keputusan desain yang
+menolak dan mengubah saran AI dijelaskan beserta alasannya.
+
+\bibliographystyle{plain}
+\bibliography{referensi}
+
+\end{document}
