@@ -1,5 +1,14 @@
 name: uts-pl
 
+# Pembatas ukuran log untuk semua service. Docker memutar berkas log json-file
+# setelah 10 MB dan menyimpan paling banyak 3 berkas, sehingga disk host tidak
+# penuh oleh log container yang berjalan lama.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: mysql:8.4.13
@@ -11,11 +20,12 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
+    logging: *default-logging
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
-      interval: 5s
+      interval: 10s
       timeout: 5s
-      retries: 20
+      retries: 5
       start_period: 30s
     networks:
       - app_net
@@ -34,7 +44,9 @@ services:
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY}
       APP_URL: ${APP_URL:-http://localhost:8080}
-      LOG_CHANNEL: stderr
+      # Log Laravel keluar ke stdout container (channel stdout, format JSON),
+      # bukan ke storage/logs/laravel.log di dalam container.
+      LOG_CHANNEL: stdout
       LOG_LEVEL: info
       DB_CONNECTION: mysql
       DB_HOST: db
@@ -42,6 +54,7 @@ services:
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_CONNECT_TIMEOUT: "2"
       SESSION_DRIVER: database
       SESSION_LIFETIME: "120"
       CACHE_STORE: database
@@ -49,6 +62,16 @@ services:
       SANCTUM_STATEFUL_DOMAINS: "localhost:8080,127.0.0.1:8080"
     ports:
       - "8000:8000"
+    logging: *default-logging
+    healthcheck:
+      # /health memeriksa database dan cache, bukan sekadar membalas teks.
+      # Saat db dimatikan endpoint membalas 503 sehingga wget gagal dan
+      # container berubah menjadi unhealthy.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     networks:
       - app_net
 
@@ -63,6 +86,13 @@ services:
       - backend
     ports:
       - "8080:80"
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - app_net
 
@@ -72,4 +102,3 @@ volumes:
 networks:
   app_net:
     driver: bridge
-

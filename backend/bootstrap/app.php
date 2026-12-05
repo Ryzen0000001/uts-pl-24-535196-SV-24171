@@ -11,6 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // /health sengaja didaftarkan di luar middleware web. Middleware web
+        // memakai sesi berbasis database; saat database mati endpoint akan
+        // error 500, padahal kita justru ingin balasan 503 yang terkontrol.
+        then: function () {
+            \Illuminate\Support\Facades\Route::get('/health', \App\Http\Controllers\HealthController::class);
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Aplikasi ini API-only. Tamu tidak boleh diarahkan ke route login web

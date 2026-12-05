@@ -7,6 +7,7 @@ use App\Support\ValidationMessages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -20,8 +21,20 @@ class AuthController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            // warning: percobaan masuk gagal. Email dan kata sandi tidak
+            // dicatat karena keduanya data pribadi/rahasia.
+            Log::warning('auth.login_gagal', [
+                'aksi' => 'masuk ke aplikasi',
+                'sebab' => 'kredensial tidak cocok',
+            ]);
+
             return response()->json(['message' => 'Email atau kata sandi salah.'], 401);
         }
+
+        Log::info('auth.login_berhasil', [
+            'user_id' => $user->id,
+            'aksi' => 'masuk ke aplikasi',
+        ]);
 
         return response()->json([
             'user' => $user,

@@ -105,6 +105,19 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // Log keluar ke stdout container sebagai JSON satu baris agar mudah
+        // dibaca lewat `docker compose logs` dan diurai mesin pengumpul log.
+        'stdout' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'debug'),
+            'handler' => StreamHandler::class,
+            'handler_with' => [
+                'stream' => 'php://stdout',
+            ],
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+            'processors' => [PsrLogMessageProcessor::class],
+        ],
+
         'syslog' => [
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),

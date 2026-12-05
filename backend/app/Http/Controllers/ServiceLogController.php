@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ServiceLogRequest;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ServiceLogController extends Controller
 {
@@ -21,7 +23,29 @@ class ServiceLogController extends Controller
 
     public function store(ServiceLogRequest $request): JsonResponse
     {
-        $log = $request->user()->serviceLogs()->create($request->validated());
+        $userId = $request->user()->id;
+
+        try {
+            $log = $request->user()->serviceLogs()->create($request->validated());
+        } catch (QueryException $e) {
+            // error: fitur utama tidak jalan. Jangan catat getMessage(): memuat
+            // SQL beserta nilai binding yang bisa berisi data pribadi.
+            Log::error('servis.simpan_gagal', [
+                'user_id' => $userId,
+                'aksi' => 'menyimpan catatan servis',
+                'sebab' => 'database tidak dapat diakses atau query gagal',
+                'exception' => $e::class,
+                'sqlstate' => $e->getCode(),
+            ]);
+
+            return response()->json(['message' => 'Layanan sedang bermasalah.'], 503);
+        }
+
+        Log::info('servis.tersimpan', [
+            'user_id' => $userId,
+            'aksi' => 'menyimpan catatan servis',
+            'servis_id' => $log->id,
+        ]);
 
         return response()->json(['data' => $log], 201);
     }
@@ -34,14 +58,41 @@ class ServiceLogController extends Controller
     public function update(ServiceLogRequest $request, string $id): JsonResponse
     {
         $log = $this->findOwned($request, $id);
-        $log->update($request->validated());
+
+        try {
+            $log->update($request->validated());
+        } catch (QueryException $e) {
+            Log::error('servis.ubah_gagal', [
+                'user_id' => $request->user()->id,
+                'aksi' => 'mengubah catatan servis',
+                'servis_id' => $log->id,
+                'sebab' => 'database tidak dapat diakses atau query gagal',
+                'exception' => $e::class,
+                'sqlstate' => $e->getCode(),
+            ]);
+
+            return response()->json(['message' => 'Layanan sedang bermasalah.'], 503);
+        }
+
+        Log::info('servis.diperbarui', [
+            'user_id' => $request->user()->id,
+            'aksi' => 'mengubah catatan servis',
+            'servis_id' => $log->id,
+        ]);
 
         return response()->json(['data' => $log]);
     }
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        $this->findOwned($request, $id)->delete();
+        $log = $this->findOwned($request, $id);
+        $log->delete();
+
+        Log::info('servis.dihapus', [
+            'user_id' => $request->user()->id,
+            'aksi' => 'menghapus catatan servis',
+            'servis_id' => $log->id,
+        ]);
 
         return response()->json(['message' => 'Catatan dihapus.']);
     }

@@ -1,0 +1,5 @@
+﻿### 1-ps-sehat (2026-12-05T12:11:16)
+NAME                IMAGE                   COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+uts-pl-backend-1    uts-pl-backend:local    "entrypoint frankenpΓÇª"   backend    27 seconds ago   Up 25 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+uts-pl-db-1         mysql:8.4.13            "docker-entrypoint.sΓÇª"   db         22 minutes ago   Up 58 seconds (healthy)   3306/tcp, 33060/tcp
+uts-pl-frontend-1   uts-pl-frontend:local   "/docker-entrypoint.ΓÇª"   frontend   22 minutes ago   Up 21 minutes (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp

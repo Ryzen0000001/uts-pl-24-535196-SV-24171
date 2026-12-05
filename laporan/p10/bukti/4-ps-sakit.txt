@@ -1,0 +1,4 @@
+﻿### 4-ps-sakit (2026-12-05T12:12:01)
+NAME                IMAGE                   COMMAND                  SERVICE    CREATED              STATUS                          PORTS
+uts-pl-backend-1    uts-pl-backend:local    "entrypoint frankenpΓÇª"   backend    About a minute ago   Up About a minute (unhealthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+uts-pl-frontend-1   uts-pl-frontend:local   "/docker-entrypoint.ΓÇª"   frontend   22 minutes ago       Up 22 minutes (healthy)         0.0.0.0:8080->80/tcp, [::]:8080->80/tcp

@@ -1,0 +1,10 @@
+﻿### 5-health-sakit (2026-12-05T12:12:01)
+HTTP/1.1 503 Service Unavailable
+Cache-Control: no-cache, private
+Content-Type: application/json
+Date: Sat, 05 Dec 2026 05:12:05 GMT
+Server: FrankenPHP Caddy
+X-Powered-By: PHP/8.4.27
+Content-Length: 331
+
+{"status":"unhealthy","checks":{"cache":{"status":"fail","error":"DatabaseUnavailable","sebab":"cache memakai store database yang sedang tidak tersedia"},"database":{"status":"fail","error":"RuntimeException","sebab":"tidak dapat terhubung ke db:3306 (php_network_getaddresses: getaddrinfo for db failed: Name does not resolve)"}}}

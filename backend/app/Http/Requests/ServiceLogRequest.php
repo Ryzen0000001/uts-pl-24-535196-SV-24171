@@ -3,7 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Support\ValidationMessages;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class ServiceLogRequest extends FormRequest
 {
@@ -33,5 +36,24 @@ class ServiceLogRequest extends FormRequest
     public function attributes(): array
     {
         return ValidationMessages::attributes();
+    }
+
+    /**
+     * Setiap validasi yang gagal dicatat sebagai warning: ini kesalahan input
+     * klien, bukan kerusakan sistem. Hanya nama field yang dicatat, bukan
+     * nilainya, supaya data pribadi tidak masuk log.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        Log::warning('servis.validasi_gagal', [
+            'user_id' => $this->user()?->id,
+            'aksi' => 'menyimpan atau mengubah catatan servis',
+            'sebab' => 'validasi gagal',
+            'field' => array_keys($validator->errors()->toArray()),
+        ]);
+
+        throw (new ValidationException($validator))
+            ->errorBag($this->errorBag)
+            ->redirectTo($this->getRedirectUrl());
     }
 }
