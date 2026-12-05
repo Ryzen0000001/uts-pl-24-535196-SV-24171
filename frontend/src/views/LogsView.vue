@@ -6,6 +6,7 @@ import { auth } from '../auth'
 import { kilometer, rupiah, tanggal } from '../format'
 import Odometer from '../components/Odometer.vue'
 import ServiceForm from '../components/ServiceForm.vue'
+import ReminderPanel from '../components/ReminderPanel.vue'
 
 const router = useRouter()
 
@@ -157,6 +158,8 @@ const summary = computed(() => {
           </li>
         </ul>
       </section>
+
+      <ReminderPanel :logs="logs" @changed="load" />
     </main>
   </div>
 </template>
@@ -193,7 +196,8 @@ const summary = computed(() => {
   grid-template-columns: minmax(0, 1fr) 21rem;
   grid-template-areas:
     'hero form'
-    'ledger form';
+    'ledger form'
+    'reminders form';
   column-gap: clamp(1.5rem, 4vw, 3.5rem);
   row-gap: 2rem;
   padding-top: 2rem;
@@ -223,6 +227,10 @@ const summary = computed(() => {
 
 .ledger {
   grid-area: ledger;
+}
+
+.reminders {
+  grid-area: reminders;
 }
 
 .ledger-head {
@@ -323,7 +331,8 @@ const summary = computed(() => {
     grid-template-areas:
       'hero'
       'form'
-      'ledger';
+      'ledger'
+      'reminders';
   }
   .form-slot {
     position: static;

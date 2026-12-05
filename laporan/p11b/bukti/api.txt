@@ -1,0 +1,35 @@
+﻿### Bukti API pengingat servis (2026-12-05T12:32:06)
+
+### 1. login demo => HTTP 200
+{"user":{"id":1,"name":"Akun Demo","email":"demo@example.com","email_verified_at":null,"created_at":"2026-10-24T13:14:17.000000Z","updated_at":"2026-10-24T13:14:17.000000Z"},"token":"110|h8xBJ1bwOupCgtxPQgwYqvi0AGbYqgnGA4zFVd6G90118b33"}
+
+### 2a. buat catatan servis A (2026-10-12) => HTTP 201
+{"data":{"motor":"Vario 125","serviced_at":"2026-10-12","odometer_km":24500,"service_type":"Ganti oli mesin","cost":60000,"workshop":"AHASS Sleman","updated_at":"2026-12-05T05:32:07.000000Z","created_at":"2026-12-05T05:32:07.000000Z","id":10}}
+
+### 2b. buat catatan servis B (2026-11-20) => HTTP 201
+{"data":{"motor":"NMAX 155","serviced_at":"2026-11-20","odometer_km":9100,"service_type":"Servis rutin","cost":85000,"workshop":"Yamaha Ringroad","updated_at":"2026-12-05T05:32:07.000000Z","created_at":"2026-12-05T05:32:07.000000Z","id":11}}
+
+### 3a. pengingat A jatuh tempo 2027-01-15 (valid, 95 hari) => HTTP 201
+{"data":{"service_log_id":10,"due_date":"2027-01-15","note":"Ganti oli berikutnya","status":"aktif","updated_at":"2026-12-05T05:32:07.000000Z","created_at":"2026-12-05T05:32:07.000000Z","id":1,"service_log":{"id":10,"motor":"Vario 125","serviced_at":"2026-10-12","service_type":"Ganti oli mesin"}}}
+
+### 3b. pengingat B jatuh tempo 2027-03-01 (valid) => HTTP 201
+{"data":{"service_log_id":11,"due_date":"2027-03-01","note":"Servis rutin 10 ribu km","status":"aktif","updated_at":"2026-12-05T05:32:07.000000Z","created_at":"2026-12-05T05:32:07.000000Z","id":2,"service_log":{"id":11,"motor":"NMAX 155","serviced_at":"2026-11-20","service_type":"Servis rutin"}}}
+
+### 4. pengingat B jatuh tempo 2026-12-01 (11 hari, harus 422) => HTTP 422
+{"message":"Pengingat paling cepat 90 hari setelah tanggal servis (2027-02-18).","errors":{"due_date":["Pengingat paling cepat 90 hari setelah tanggal servis (2027-02-18)."]}}
+
+### 5. pengingat kedua untuk catatan A (harus 409) => HTTP 409
+{"message":"Catatan servis ini sudah punya pengingat."}
+
+### 6. daftar pengingat aktif => HTTP 200
+{"data":[{"id":1,"service_log_id":10,"due_date":"2027-01-15","status":"aktif","note":"Ganti oli berikutnya","selesai_at":null,"created_at":"2026-12-05T05:32:07.000000Z","updated_at":"2026-12-05T05:32:07.000000Z","service_log":{"id":10,"motor":"Vario 125","serviced_at":"2026-10-12","service_type":"Ganti oli mesin"}},{"id":2,"service_log_id":11,"due_date":"2027-03-01","status":"aktif","note":"Servis rutin 10 ribu km","selesai_at":null,"created_at":"2026-12-05T05:32:07.000000Z","updated_at":"2026-12-05T05:32:07.000000Z","service_log":{"id":11,"motor":"NMAX 155","serviced_at":"2026-11-20","service_type":"Servis rutin"}}]}
+
+### 7a. tandai pengingat 1 selesai => HTTP 200
+{"data":{"id":1,"service_log_id":10,"due_date":"2027-01-15","status":"selesai","note":"Ganti oli berikutnya","selesai_at":"2026-12-05T05:32:07.000000Z","created_at":"2026-12-05T05:32:07.000000Z","updated_at":"2026-12-05T05:32:07.000000Z"}}
+
+### 7b. tandai lagi (harus 409) => HTTP 409
+{"message":"Pengingat ini sudah selesai."}
+
+### 7c. daftar setelah satu selesai => HTTP 200
+{"data":[{"id":2,"service_log_id":11,"due_date":"2027-03-01","status":"aktif","note":"Servis rutin 10 ribu km","selesai_at":null,"created_at":"2026-12-05T05:32:07.000000Z","updated_at":"2026-12-05T05:32:07.000000Z","service_log":{"id":11,"motor":"NMAX 155","serviced_at":"2026-11-20","service_type":"Servis rutin"}}]}
+
