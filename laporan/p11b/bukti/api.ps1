@@ -1,6 +1,6 @@
 # Bukti API fitur pengingat servis (P11b).
 # Jalankan dari akar repo: powershell -ExecutionPolicy Bypass -File .\laporan\p11b\bukti\api.ps1
-$base = "http://localhost:8000"
+$base = "http://localhost:8080"
 $out = "laporan/p11b/bukti/api.txt"
 $tmp = Join-Path $env:TEMP "p11b-api"
 New-Item -ItemType Directory -Force $tmp | Out-Null
@@ -29,7 +29,7 @@ function Tulis($judul, $hasil) {
 "" | Out-File $out -Append -Encoding utf8
 
 # 1. Masuk sebagai akun demo.
-$login = Kirim "POST" "$base/api/login" '{"email":"demo@example.com","password":"password123"}' $null
+$login = Kirim "POST" "$base/api/login" (@{email='demo@example.com';password=$env:DEMO_PASSWORD} | ConvertTo-Json -Compress) $null
 $token = ($login.body | ConvertFrom-Json).token
 Tulis "1. login demo" $login
 

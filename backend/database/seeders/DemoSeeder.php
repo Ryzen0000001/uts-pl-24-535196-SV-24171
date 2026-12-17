@@ -14,10 +14,20 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrCreate(
-            ['email' => 'demo@example.com'],
-            ['name' => 'Akun Demo', 'password' => Hash::make('password123')],
-        );
+        $password = getenv('DEMO_PASSWORD');
+        if (!$password || strlen($password) < 16) {
+            throw new \RuntimeException('Isi DEMO_PASSWORD minimal 16 karakter.');
+        }
+
+        $user = User::firstOrNew(['email' => 'demo@example.com']);
+        if (!$user->exists || !Hash::check($password, $user->password)) {
+            if ($user->exists) {
+                $user->tokens()->delete();
+            }
+            $user->name = 'Akun Demo';
+            $user->password = Hash::make($password);
+            $user->save();
+        }
 
         if ($user->serviceLogs()->exists()) {
             return;

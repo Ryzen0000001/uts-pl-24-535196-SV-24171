@@ -1,7 +1,12 @@
 # Lingkungan lokal
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+.postman/
+postman/globals/
+postman/environments/
 *.log
 
 # Laravel
@@ -45,3 +50,6 @@ frontend/.env.local
 .vscode/
 .DS_Store
 Thumbs.db
+
+/.p12/
+login.json

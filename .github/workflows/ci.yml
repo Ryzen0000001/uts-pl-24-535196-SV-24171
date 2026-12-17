@@ -111,7 +111,7 @@ jobs:
           DB_PASSWORD=$DB_PASSWORD
           DB_ROOT_PASSWORD=$DB_ROOT_PASSWORD
           EOF
-          docker compose config --quiet
+          GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 24) DEMO_PASSWORD=$(openssl rand -hex 24) docker compose config --quiet
 
       - name: Nama image GHCR
         run: |

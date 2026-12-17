@@ -1,7 +1,7 @@
 # Skenario bukti P10: log stdout, /health, healthcheck dua arah, batas log.
 # Jalankan dari akar repo: powershell -ExecutionPolicy Bypass -File .\laporan\p10\bukti.ps1
 $out = "laporan/p10/bukti"
-$base = "http://localhost:8000"
+$base = "http://localhost:8080"
 $tmp = Join-Path $env:TEMP "p10-bukti"
 New-Item -ItemType Directory -Force $out | Out-Null
 New-Item -ItemType Directory -Force $tmp | Out-Null
@@ -31,7 +31,7 @@ function Kirim($url, $namaFile, $json, [string[]]$curlArgs) {
 Tunggu "healthy"
 
 # Login untuk memperoleh token (log info auth.login_berhasil).
-$loginJson = '{"email":"demo@example.com","password":"password123"}'
+$loginJson = (@{email='demo@example.com';password=$env:DEMO_PASSWORD} | ConvertTo-Json -Compress)
 $loginPath = Join-Path $tmp "login.json"
 Set-Content -Path $loginPath -Value $loginJson -Encoding ascii -NoNewline
 $login = curl.exe -s -X POST "$base/api/login" -H "Accept: application/json" -H "Content-Type: application/json" --data-binary "@$loginPath" | ConvertFrom-Json

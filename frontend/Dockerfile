@@ -22,10 +22,14 @@ RUN npm run build
 # ========== STAGE 2: RUNTIME (Nginx) ==========
 FROM nginx:1.30.6-alpine3.24 AS runtime
 
+RUN sed -i -e '/^user /d' -e 's@/var/run/nginx.pid@/tmp/nginx.pid@g' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /var/cache/nginx
+
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+USER nginx
+EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

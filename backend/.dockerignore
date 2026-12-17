@@ -3,7 +3,6 @@
 .github
 .env
 .env.*
-!.env.example
 vendor
 node_modules
 public/build
@@ -23,3 +22,16 @@ database/*.sqlite*
 Dockerfile
 .dockerignore
 README.md
+**/.git
+**/.env*
+**/node_modules
+**/tests
+**/test
+**/__tests__
+**/*.test.*
+**/*.spec.*
+**/*Test.php
+**/phpunit.xml*
+**/coverage
+**/*.pem
+**/*.key

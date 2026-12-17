@@ -33,12 +33,12 @@ RUN install-php-extensions pdo_mysql intl bcmath opcache \
 
 WORKDIR /app
 
-COPY --from=vendor --chown=app:app /app /app
+COPY --from=vendor --chown=root:root /app /app
 
 # Konfigurasi Caddy: FrankenPHP melayani public/ Laravel dan menulis access log
 # ke stdout agar terbaca lewat `docker compose logs backend`.
-COPY --chown=app:app docker/Caddyfile /etc/caddy/Caddyfile
-COPY --chown=app:app docker/entrypoint.sh /usr/local/bin/entrypoint
+COPY --chown=root:root docker/Caddyfile /etc/caddy/Caddyfile
+COPY --chown=root:root docker/entrypoint.sh /usr/local/bin/entrypoint
 
 RUN chmod +x /usr/local/bin/entrypoint \
     && mkdir -p \
@@ -47,6 +47,7 @@ RUN chmod +x /usr/local/bin/entrypoint \
         storage/framework/views \
         storage/logs \
         bootstrap/cache \
+    && chown root:root /app \
     && chown -R app:app storage bootstrap/cache
 
 # FrankenPHP/Caddy menyimpan state di direktori ini; arahkan ke folder yang

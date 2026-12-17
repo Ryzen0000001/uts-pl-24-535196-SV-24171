@@ -26,12 +26,13 @@ Aplikasi pencatatan servis motor: backend Laravel 12 (REST API + Sanctum), front
 cp .env.example .env
 # isi APP_KEY (php artisan key:generate --show dari folder backend)
 # isi DB_PASSWORD dan DB_ROOT_PASSWORD
+# isi GRAFANA_ADMIN_PASSWORD dan DEMO_PASSWORD unik (minimal 16 karakter)
 docker compose up -d --build
 ```
 
 - Frontend: <http://localhost:8080>
-- API langsung: <http://localhost:8000/api>
-- Akun demo: `demo@example.com` / `password123` (dibuat oleh `DemoSeeder` saat backend mulai)
+- API via Nginx: <http://localhost:8080/api>
+- Akun demo: `demo@example.com` dengan `DEMO_PASSWORD` dari .env. Seeder mengganti sandi lama dan mencabut token demo saat sandi berubah.
 
 Data MySQL disimpan di named volume `uts-pl_db_data`, sehingga tetap ada setelah `docker compose down` lalu `docker compose up -d`.
 
@@ -59,13 +60,13 @@ docker compose down -v   # hapus volume (data ikut terhapus)
 
 Semua endpoint selain `POST /api/login` memerlukan header `Authorization: Bearer <token>`.
 
-Contoh:
+Contoh dengan login.json di luar repo berisi email dan password akun demo (jalankan dari direktori file tersebut):
 
 ```bash
-curl -s -X POST http://localhost:8000/api/login \
+curl -s -X POST http://localhost:8080/api/login \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"email":"demo@example.com","password":"password123"}'
+  -d @login.json
 ```
 
 ## Pengujian
