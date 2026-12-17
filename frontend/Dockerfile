@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ========== STAGE 1: BUILD (Node.js) ==========
-FROM node:22.23.4-alpine AS build
+FROM node:22.23.5-alpine3.25 AS build
 
 WORKDIR /app
 
@@ -20,9 +20,12 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # ========== STAGE 2: RUNTIME (Nginx) ==========
-FROM nginx:1.30.6-alpine3.24 AS runtime
+FROM nginx:1.30.9-alpine3.24 AS runtime
 
-RUN sed -i -e '/^user /d' -e 's@/var/run/nginx.pid@/tmp/nginx.pid@g' /etc/nginx/nginx.conf \
+# Perbarui paket OS bawaan Alpine agar temuan Trivy pada libxml2, libxslt,
+# OpenSSL, busybox, dan pustaka lain yang sudah punya tambalan ikut selesai.
+RUN apk upgrade --no-cache \
+    && sed -i -e '/^user /d' -e 's@^pid .*;@pid /tmp/nginx.pid;@' /etc/nginx/nginx.conf \
     && chown -R nginx:nginx /var/cache/nginx
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

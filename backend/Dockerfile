@@ -2,7 +2,7 @@
 
 # ========== STAGE 1: DEPENDENSI ==========
 # Versi FrankenPHP dan PHP dikunci agar build dapat diulang.
-FROM dunglas/frankenphp:1.13.3-php8.4-alpine AS vendor
+FROM dunglas/frankenphp:1.14.1-php8.4-alpine AS vendor
 
 RUN install-php-extensions pdo_mysql intl bcmath opcache
 
@@ -25,9 +25,12 @@ COPY . .
 RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
 
 # ========== STAGE 2: RUNTIME (FRANKENPHP) ==========
-FROM dunglas/frankenphp:1.13.3-php8.4-alpine AS runtime
+FROM dunglas/frankenphp:1.14.1-php8.4-alpine AS runtime
 
-RUN install-php-extensions pdo_mysql intl bcmath opcache \
+# Perbarui paket OS bawaan Alpine agar temuan Trivy pada libc, OpenSSL,
+# busybox, dan pustaka lain yang sudah punya tambalan ikut terselesaikan.
+RUN apk upgrade --no-cache \
+    && install-php-extensions pdo_mysql intl bcmath opcache \
     && addgroup -S app \
     && adduser -S -G app -h /app app
 
